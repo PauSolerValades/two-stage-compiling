@@ -29,7 +29,7 @@ pub fn build(b: *std.Build) !void {
 
     b.installArtifact(exe);
 
-    // 5. Allow `zig build run -Dconfig=... -- <n> <a> <b>`
+    // allow `zig build run -Dconfig=... -- <n> <a> <b>`
     const run_cmd = b.addRunArtifact(exe);
     if (b.args) |args| {
         run_cmd.addArgs(args);
