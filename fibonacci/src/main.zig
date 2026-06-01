@@ -1,6 +1,8 @@
 const std = @import("std");
 const Io = std.Io;
-const Conf = @import("input-json").Conf;
+
+// this is type Conf, the type in the configuration.zig, but due to import shenanigans cannot be annotated
+const conf = @import("input-json").conf;
 
 pub fn main(init: std.process.Init) !void {
     const arena = init.arena.allocator();
@@ -28,7 +30,7 @@ pub fn main(init: std.process.Init) !void {
     try stdout.print("Computing the {d}-th fibonacci number starting with ({d}, {d})\n", .{ n, a, b });
     try stdout.flush();
 
-    const result = try fibonacci(io, n, a, b, Conf.write_to_file);
+    const result = try fibonacci(io, n, a, b, conf.write_to_file);
 
     try stdout.print("nth: {d}\n", .{result});
     try stdout.flush();
@@ -37,16 +39,15 @@ pub fn main(init: std.process.Init) !void {
 fn fibonacci(io: std.Io, n: u64, a: u64, b: u64, write_to_file: bool) !u64 {
     var buffer: [64 * 1024]u8 = undefined;
 
-    const writer = blk: {
-        if (write_to_file) {
-            const file = try Io.Dir.cwd().createFile(io, "fib.txt", .{ .read = false });
-            defer file.close(io);
-            var file_writer: Io.File.Writer = .init(file, io, &buffer);
-            break :blk &file_writer.interface;
-        } else {
-            break :blk undefined;
-        }
-    };
+    var file: std.Io.File = undefined;
+    var file_writer: Io.File.Writer = undefined;
+    if (write_to_file) {
+        file = try Io.Dir.cwd().createFile(io, "fib.txt", .{ .read = false });
+        file_writer = .init(file, io, &buffer);
+    }
+    defer if (write_to_file) file.close(io);
+
+    const writer = if (write_to_file) &file_writer.interface else undefined;
 
     var f_i2: u64 = a;
     var f_i1: u64 = b;

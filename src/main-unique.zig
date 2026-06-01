@@ -31,7 +31,7 @@ pub fn main(init: std.process.Init) !void {
     const b = try std.fmt.parseInt(u64, args[3], 10);
 
     // load json
-    const content = try std.Io.Dir.cwd().readFileAlloc(init.io, "conf.json", arena, .unlimited);
+    const content = try std.Io.Dir.cwd().readFileAlloc(init.io, args[4], arena, .unlimited);
     defer arena.free(content);
     const options = std.json.ParseOptions{ .ignore_unknown_fields = true };
     const parsed_result = std.json.parseFromSlice(Conf, arena, content, options) catch |err| {

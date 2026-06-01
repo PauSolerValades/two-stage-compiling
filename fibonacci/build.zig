@@ -1,8 +1,5 @@
 const std = @import("std");
-
-const Conf = struct {
-    write_to_file: bool,
-};
+const Conf = @import("src/configuration.zig").Conf;
 
 pub fn build(b: *std.Build) !void {
     const target = b.standardTargetOptions(.{});
@@ -16,7 +13,7 @@ pub fn build(b: *std.Build) !void {
 
     const build_options = b.addOptions();
     // what will be inside the import on src/main.zig
-    build_options.addOption(Conf, "Conf", parsed.value);
+    build_options.addOption(Conf, "conf", parsed.value); // this is the name of the variable!
 
     const exe = b.addExecutable(.{
         .name = "fib_worker",
