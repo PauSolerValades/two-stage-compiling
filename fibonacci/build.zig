@@ -5,9 +5,20 @@ pub fn build(b: *std.Build) !void {
     const target = b.standardTargetOptions(.{});
     const optimize = b.standardOptimizeOption(.{});
 
-    const config_path = b.option([]const u8, "config", "Path to config JSON") orelse "conf.json";
+    //create the file -Dconfig
+    const config_path = b.option([]const u8, "config", "Path to config JSON") orelse {
+        std.debug.print(
+            \\ERROR: -Dconfig=<path> is required!
+            \\Usage: zig build run -Dconfig=<path> -- <n> <a> <b>
+            \\
+        , .{});
+        std.process.exit(1);
+    };
 
-    const conf_content = try std.Io.Dir.cwd().readFileAlloc(b.graph.io, config_path, b.allocator, .unlimited);
+    const conf_content = std.Io.Dir.cwd().readFileAlloc(b.graph.io, config_path, b.allocator, .unlimited) catch |err| {
+        std.debug.print("Error: {}", .{err});
+        std.process.exit(0);
+    };
     const parsed = try std.json.parseFromSlice(Conf, b.allocator, conf_content, .{ .ignore_unknown_fields = true });
     defer parsed.deinit();
 
